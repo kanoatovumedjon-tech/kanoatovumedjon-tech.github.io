@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samandar Towers — выбор квартиры в 3D</title>
+<meta name="description" content="Samandar Towers: интерактивный 3D-генплан. Выберите башню, этаж и квартиру, прогуляйтесь по ней в 3D.">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="preload" href="./vendor/three.module.min.js" as="script" crossorigin>
+<link rel="modulepreload" href="./js/app.js">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><span class="logo-mark">S</span><span>Samandar<b>Towers</b></span></a>
+  <nav class="nav">
+    <a href="#" data-go="genplan" class="active">Генплан</a>
+    <a href="#about" data-go="about">О проекте</a>
+    <a href="#contacts" data-go="contacts">Контакты</a>
+  </nav>
+  <a class="btn btn-gold sm" href="#contacts" data-go="contacts">Оставить заявку</a>
+</header>
+
+<main>
+  <!-- 3D СЦЕНА ГЕНПЛАНА -->
+  <section id="stage" class="stage">
+    <canvas id="scene" aria-label="3D-модель жилого комплекса"></canvas>
+    <div class="loader" id="loader"><div class="ring"></div><span>Загружаем 3D…</span></div>
+
+    <div class="hero-copy">
+      <p class="eyebrow">Жилой комплекс премиум-класса</p>
+      <h1>Samandar<br><em>Towers</em></h1>
+      <p class="lead">Наведите на этаж — увидите свободные квартиры. Нажмите, чтобы открыть планировку и прогуляться по квартире в 3D.</p>
+      <div class="legend">
+        <span><i style="background:#3fa36b"></i>Свободна</span>
+        <span><i style="background:#d9a441"></i>Бронь</span>
+        <span><i style="background:#8a8f98"></i>Продана</span>
+      </div>
+    </div>
+
+    <div class="tower-switch" id="towerSwitch"></div>
+    <div class="hint" id="hint">⟲ Вращайте сцену · колесо — зум · наведите на этаж</div>
+    <div class="tip" id="tip"></div>
+  </section>
+
+  <!-- ПАНЕЛЬ ЭТАЖА -->
+  <aside class="panel" id="floorPanel" aria-hidden="true">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow" id="fpTower">Башня A</p>
+        <h2>Этаж <span id="fpFloor">1</span></h2>
+      </div>
+      <div class="floor-nav">
+        <button class="icon" id="fpDown" aria-label="Этаж ниже">↓</button>
+        <button class="icon" id="fpUp" aria-label="Этаж выше">↑</button>
+        <button class="icon" id="fpClose" aria-label="Закрыть">✕</button>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">Все</button>
+      <button data-f="1">1к</button><button data-f="2">2к</button><button data-f="3">3к</button>
+      <button data-f="free">Только свободные</button>
+    </div>
+    <div class="plan-wrap"><svg id="floorPlan" class="plan"></svg></div>
+    <div class="apt-card" id="aptCard" hidden>
+      <div class="apt-top">
+        <div>
+          <p class="eyebrow" id="acType">2-комнатная</p>
+          <h3>Квартира №<span id="acNum"></span></h3>
+        </div>
+        <span class="badge" id="acStatus"></span>
+      </div>
+      <div class="apt-grid">
+        <div><small>Площадь</small><b id="acArea"></b></div>
+        <div><small>Этаж</small><b id="acFloor"></b></div>
+        <div><small>Цена</small><b id="acPrice"></b></div>
+      </div>
+      <svg id="aptPlan" class="mini"></svg>
+      <ul class="rooms" id="acRooms"></ul>
+      <div class="apt-actions">
+        <button class="btn btn-gold" id="walkBtn">🚶 Прогулка по квартире 3D</button>
+        <a class="btn btn-line" href="#contacts" id="reqBtn" data-go="contacts">Забронировать</a>
+      </div>
+    </div>
+    <p class="panel-empty" id="aptEmpty">Наведите на квартиру на плане, нажмите — откроется карточка.</p>
+  </aside>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <p class="eyebrow">О проекте</p>
+      <h2>Две башни. Вид на город. <em>Жизнь в центре.</em></h2>
+      <div class="cards">
+        <div class="card"><b>36</b><span>этажей в двух башнях</span></div>
+        <div class="card"><b>216</b><span>квартир от 48 до 81 м²</span></div>
+        <div class="card"><b>3.2 м</b><span>высота этажа</span></div>
+        <div class="card"><b>24/7</b><span>охрана и видеонаблюдение</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">Контакты</p>
+        <h2>Запишитесь на показ</h2>
+        <p class="muted">Менеджер перезвонит, ответит на вопросы и забронирует выбранную квартиру.</p>
+        <p class="phone" id="phone"></p>
+      </div>
+      <form class="form" id="form">
+        <input name="name" placeholder="Ваше имя" required autocomplete="name">
+        <input name="tel" placeholder="Телефон" required inputmode="tel" autocomplete="tel">
+        <input name="apt" id="formApt" placeholder="Квартира (необязательно)">
+        <button class="btn btn-gold" type="submit">Отправить заявку</button>
+        <p class="ok" id="formOk" hidden>Спасибо! Мы свяжемся с вами.</p>
+      </form>
+    </div>
+  </section>
+  <footer class="foot">© <span id="yr"></span> Samandar Towers</footer>
+</main>
+
+<!-- ПРОГУЛКА ПО КВАРТИРЕ -->
+<div class="walk" id="walk" hidden>
+  <canvas id="walkCanvas"></canvas>
+  <div class="walk-ui">
+    <div class="walk-title"><b id="wTitle"></b><span id="wRoom"></span></div>
+    <button class="icon light" id="walkClose" aria-label="Выйти">✕</button>
+  </div>
+  <svg class="walk-map" id="walkMap"></svg>
+  <div class="walk-help" id="walkHelp">
+    <b>Прогулка по квартире</b>
+    <span class="desk">Нажмите, чтобы начать · <kbd>W A S D</kbd> — ходить · мышь — смотреть · <kbd>Esc</kbd> — пауза</span>
+    <span class="touch">Левая половина экрана — идти, правая — смотреть</span>
+  </div>
+  <div class="stick" id="stick"><i></i></div>
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
