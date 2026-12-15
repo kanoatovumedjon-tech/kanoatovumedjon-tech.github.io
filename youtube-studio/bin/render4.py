@@ -1,0 +1,116 @@
+"""Video 3 scene types on top of render3 (photo edition).
+   python render4.py SPEC.py BUILD_DIR PHOTO_DIR [idx...]"""
+import sys, os, json, importlib.util
+sys.path.insert(0, os.path.dirname(__file__))
+import render3 as R3
+R = R3.R; R2 = R3.R2; C, W, H = R.C, R.W, R.H
+F, text_c, appear, lc, fit_font = R.F, R.text_c, R.appear, R.lc, R.fit_font
+FEES = ["Maintenance", "Overdraft", "ATM", "Foreign transaction", "Paper statement", "Inactivity", "Returned payment"]
+
+def s_list7(d, t, dur, sc):
+    n = sc.get("n", 0)
+    text_c(d, (W / 2, 95), "7 fees to check", F("ExtraBold", 60), C["gold"])
+    for i, name in enumerate(FEES):
+        a = appear(t, 0.15 + (0.25 if n == 0 else min(0.55, (dur - 2) / 7)) * i)
+        y = 170 + i * 120; done = i < n
+        c = C["green"] if done else C["line"]
+        d.rounded_rectangle([460, y, 1460, y + 100], 20, fill=C["panel"], outline=lc(C["bg"], c, a), width=3)
+        d.rounded_rectangle([490, y + 22, 546, y + 78], 10, outline=lc(C["panel"], C["muted"], a), width=4)
+        if done: text_c(d, (518, y + 50), "✓", F("Black", 44), lc(C["panel"], C["green"], a))
+        d.text((580, y + 50), f"{i + 1}.  {name}", font=F("Bold", 48), fill=lc(C["panel"], C["white"], a), anchor="lm")
+        if i == 3: d.text((1430, y + 50), "nobody checks", font=F("ExtraBold", 32), fill=lc(C["panel"], C["gold"], a), anchor="rm")
+
+def s_search(d, t, dur, sc):
+    words = ["fee", "charge", "service", "item"]
+    text_c(d, (W / 2, 150), "Search your banking app for:", F("ExtraBold", 60), C["gold"])
+    d.rounded_rectangle([460, 260, 1460, 380], 60, fill=C["panel"], outline=C["line"], width=4)
+    k = min(len(words) - 1, int(max(t - 0.3, 0) / max((dur - 1.5) / 4, 0.6)))
+    d.ellipse([515, 290, 565, 340], outline=C["muted"], width=7); d.line([558, 333, 585, 360], fill=C["muted"], width=9)
+    d.text((620, 320), words[k], font=F("Bold", 64), fill=C["white"], anchor="lm")
+    for i, w in enumerate(words):
+        a = appear(t, 0.3 + i * max((dur - 1.5) / 4, 0.6)); x = 380 + i * 300
+        d.rounded_rectangle([x, 470, x + 260, 570], 50, fill=C["panel"], outline=lc(C["bg"], C["gold"], a), width=3)
+        text_c(d, (x + 130, 520), f"\"{w}\"", F("ExtraBold", 46), lc(C["panel"], C["white"], a))
+    a = appear(t, dur - 2.2)
+    text_c(d, (W / 2, 720), "Write down:  date  ·  name  ·  amount", F("Medium", 52), lc(C["bg"], C["muted"], a))
+
+def s_stmt(d, t, dur, sc):
+    rows, hi = sc["rows"], sc["hi"]
+    x0, x1, y0 = 330, 1590, 190
+    d.rounded_rectangle([x0, y0 - 90, x1, y0 + 120 * len(rows) + 40], 24, fill=(245, 244, 238))
+    d.text((x0 + 50, y0 - 40), "ACCOUNT ACTIVITY", font=F("ExtraBold", 40), fill=(60, 70, 90), anchor="lm")
+    d.text((x1 - 50, y0 - 40), "example", font=F("Medium", 34), fill=(130, 135, 150), anchor="rm")
+    for i, (dt, name, amt) in enumerate(rows):
+        a = appear(t, 0.2 + 0.25 * i); y = y0 + 20 + i * 120
+        if i == hi:
+            h = appear(t, 1.4, 0.4)
+            if h > 0: d.rectangle([x0 + 20, y, x0 + 20 + int((x1 - x0 - 40) * h), y + 100], fill=(255, 228, 150))
+        ink = lc((245, 244, 238), (30, 36, 50), a)
+        d.text((x0 + 50, y + 50), dt, font=F("Medium", 42), fill=lc((245, 244, 238), (110, 115, 130), a), anchor="lm")
+        d.text((x0 + 250, y + 50), name, font=F("Bold" if i == hi else "Medium", 46), fill=ink, anchor="lm")
+        red = amt.startswith("-") and i == hi
+        d.text((x1 - 50, y + 50), amt, font=F("ExtraBold" if i == hi else "Medium", 46), fill=lc((245, 244, 238), (200, 40, 30) if red else (30, 36, 50), a), anchor="rm")
+        if i < len(rows) - 1: d.line([x0 + 40, y + 110, x1 - 40, y + 110], fill=(220, 218, 210), width=2)
+
+def s_math(d, t, dur, sc):
+    c = R.col(sc.get("color", "red"))
+    a = appear(t, 0.1); b = appear(t, 0.9)
+    text_c(d, (W / 2, H / 2 - 120), sc["left"], fit_font(d, sc["left"], "Bold", 1500, 110), lc(C["bg"], C["white"], a))
+    text_c(d, (W / 2, H / 2 + 10), "=", F("Black", 90), lc(C["bg"], C["muted"], b))
+    text_c(d, (W / 2, H / 2 + 150 + (1 - b) * 40), sc["right"], fit_font(d, sc["right"], "Black", 1500, 150), lc(C["bg"], c, b))
+    text_c(d, (W / 2, H - 110), "example numbers", F("Medium", 38), lc(C["bg"], C["muted"], b))
+
+def s_toggle(d, t, dur, sc):
+    rows, start = sc["rows"], sc.get("start", 0)
+    text_c(d, (W / 2, 200), sc.get("title", "Settings"), F("ExtraBold", 60), C["gold"])
+    for i, (lab, on) in enumerate(rows):
+        a = 1 if i < start else appear(t, 0.3 + 0.4 * (i - start)); y = 320 + i * 170
+        if a <= 0: continue
+        d.rounded_rectangle([360, y, 1560, y + 140], 24, fill=C["panel"], outline=lc(C["bg"], C["line"], a), width=3)
+        d.text((410, y + 70), lab, font=fit_font(d, lab, "Bold", 850, 50), fill=lc(C["panel"], C["white"], a), anchor="lm")
+        flip = 1 if i < start else appear(t, 0.9 + 0.4 * (i - start), 0.35)
+        c = C["green"]  # rows always show the recommended state
+        tc = lc(C["line"], c, flip)
+        d.rounded_rectangle([1330, y + 38, 1490, y + 102], 32, fill=tc)
+        kx = 1362 + (96 * flip if on else 96 * (1 - flip))
+        d.ellipse([kx - 26, y + 44, kx + 26, y + 96], fill=C["white"])
+        d.text((1300, y + 70), "ON" if on else "OFF", font=F("ExtraBold", 40), fill=lc(C["panel"], c, flip), anchor="rm")
+
+def s_tally(d, t, dur, sc):
+    rows = sc["rows"]; step = (dur - 2.5) / len(rows)
+    text_c(d, (W / 2, 110), "What it adds up to (example)", F("ExtraBold", 58), C["gold"])
+    tot = 0
+    for i, (lab, v) in enumerate(rows):
+        a = appear(t, 0.4 + step * i); y = 200 + i * 118
+        if a > 0.5: tot += v
+        d.text((480, y + 50), lab, font=F("Bold", 50), fill=lc(C["bg"], C["white"], a), anchor="lm")
+        d.text((1440, y + 50), f"${v}", font=F("ExtraBold", 54), fill=lc(C["bg"], C["red"], a), anchor="rm")
+    y = 200 + len(rows) * 118 + 20
+    d.line([480, y, 1440, y], fill=C["line"], width=4)
+    d.text((480, y + 70), "Per year", font=F("Black", 60), fill=C["white"], anchor="lm")
+    d.text((1440, y + 70), f"${tot}", font=F("Black", 72), fill=C["red"], anchor="rm")
+
+def s_quote(d, t, dur, sc):
+    lines = sc["text"].split("\n"); sub = sc.get("sub", "")
+    lh = 120; total = len(lines) * lh; y0 = H / 2 - total / 2 - (40 if sub else 0)
+    a = appear(t, 0, 0.5)
+    d.rounded_rectangle([260, y0 - 60, 1660, y0 + total + 40], 30, fill=lc(C["bg"], C["panel"], a), outline=lc(C["bg"], C["gold"], a), width=4)
+    for i, l in enumerate(lines):
+        b = appear(t, 0.15 + 0.2 * i)
+        text_c(d, (W / 2, y0 + i * lh + lh / 2 - 10), l, fit_font(d, l, "ExtraBold", 1300, 84), lc(C["panel"], C["white"], b))
+    if sub:
+        b = appear(t, 0.3 + 0.2 * len(lines))
+        text_c(d, (W / 2, y0 + total + 110), sub, F("Medium", 52), lc(C["bg"], C["muted"], b))
+
+R.FUN.update(list7=s_list7, search=s_search, stmt=s_stmt, math=s_math, toggle=s_toggle, tally=s_tally, quote=s_quote)
+R2.CONT = R2.CONT + ("list7", "search", "tally")
+
+if __name__ == "__main__":
+    spec_path, build, pdir = sys.argv[1:4]
+    s = importlib.util.spec_from_file_location("s", spec_path); spec = importlib.util.module_from_spec(s); s.loader.exec_module(spec)
+    durs = json.load(open(f"{build}/audio/durs.json")); ks = R3.keys_for(spec)
+    idx = [int(x) for x in sys.argv[4:]] or range(len(durs))
+    os.makedirs(f"{build}/video", exist_ok=True); total = sum(durs)
+    for i in idx:
+        R3.render_scene(spec, pdir, i, ks[i], durs[i], f"{build}/video/s{i:02d}.mp4", sum(durs[:i]), total)
+        print("done", i, flush=True)
