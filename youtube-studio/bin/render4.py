@@ -102,12 +102,96 @@ def s_quote(d, t, dur, sc):
         b = appear(t, 0.3 + 0.2 * len(lines))
         text_c(d, (W / 2, y0 + total + 110), sub, F("Medium", 52), lc(C["bg"], C["muted"], b))
 
-R.FUN.update(list7=s_list7, search=s_search, stmt=s_stmt, math=s_math, toggle=s_toggle, tally=s_tally, quote=s_quote)
-R2.CONT = R2.CONT + ("list7", "search", "tally")
+STEPS = ["A $200 starter cushion", "Find the first $100", "The payday skim", "The windfall rule", "The switch"]
+
+def s_steps(d, t, dur, sc):
+    n = sc.get("n", 0); alld = n > len(STEPS)
+    text_c(d, (W / 2, 110), "The whole plan" if alld else "5 steps to one month ahead", F("ExtraBold", 60), C["gold"])
+    for i, name in enumerate(STEPS):
+        step = 0.15 if n in (0,) else (min(0.9, (dur - 1.5) / 5) if alld else 0.08)
+        a = appear(t, 0.1 + step * i); y = 200 + i * 150
+        done = alld or i < n - 1; cur = (not alld) and i == n - 1
+        c = C["gold"] if cur else (C["green"] if done else C["line"])
+        fill = lc(C["panel"], (60, 52, 20), 0.5) if cur else C["panel"]
+        d.rounded_rectangle([420, y, 1500, y + 125], 22, fill=fill, outline=lc(C["bg"], c, a), width=4 if cur else 3)
+        d.ellipse([450, y + 22, 530, y + 102], fill=lc(C["panel"], c, a))
+        text_c(d, (490, y + 62), "✓" if done else str(i + 1), F("Black", 48), lc(c, C["bg"] if (done or cur) else C["white"], a))
+        dim = (not done and not cur and n > 0)
+        d.text((570, y + 62), name, font=F("Bold", 54), fill=lc(C["panel"], C["muted"] if dim else C["white"], a), anchor="lm")
+        if cur: d.text((1470, y + 62), "NOW", font=F("Black", 40), fill=lc(fill, C["gold"], appear(t, 0.5)), anchor="rm")
+
+def s_timeline2(d, t, dur, sc):
+    text_c(d, (W / 2, 120), "Bills come first (example)", F("ExtraBold", 60), C["gold"])
+    x0, x1, y = 260, 1660, 520
+    a = appear(t, 0.1)
+    d.line([x0, y, x1, y], fill=lc(C["bg"], C["line"], a), width=6)
+    for k in range(0, 31, 5):
+        x = x0 + (x1 - x0) * k / 30
+        d.line([x, y - 12, x, y + 12], fill=lc(C["bg"], C["line"], a), width=4)
+        text_c(d, (x, y + 50), f"day {k or 1}", F("Medium", 32), lc(C["bg"], C["muted"], a))
+    bills = [(1, "Rent", "-$950"), (5, "Phone", "-$60"), (8, "Utilities", "-$140")]
+    for pas in (0, 1):
+        for i, (dd, lab, amt) in enumerate(bills):
+            b = appear(t, 0.6 + 0.6 * i); x = x0 + (x1 - x0) * dd / 30
+            if b <= 0: continue
+            yy = y - 80 - i * 95 - (1 - b) * 30
+            if pas == 0: d.line([x, yy + 38, x, y], fill=lc(C["bg"], C["red"], b), width=3); continue
+            d.rounded_rectangle([x - 10, yy - 38, x + 300, yy + 38], 16, fill=C["panel"], outline=lc(C["bg"], C["red"], b), width=3)
+            d.text((x + 10, yy), f"{lab}  {amt}", font=F("Bold", 40), fill=lc(C["panel"], C["red"], b), anchor="lm")
+    b = appear(t, 2.6); x = x0 + (x1 - x0) * 15 / 30
+    if b > 0:
+        yy = y + 150 + (1 - b) * 30
+        d.line([x, y, x, yy - 40], fill=lc(C["bg"], C["green"], b), width=3)
+        d.rounded_rectangle([x - 20, yy - 40, x + 330, yy + 40], 16, fill=C["panel"], outline=lc(C["bg"], C["green"], b), width=3)
+        d.text((x, yy), "Payday  +$1,300", font=F("Bold", 40), fill=lc(C["panel"], C["green"], b), anchor="lm")
+    c = appear(t, 4.0)
+    if c > 0:
+        xa, xb = x0 + (x1 - x0) * 1 / 30, x
+        d.rectangle([xa, y - 6, xb, y + 6], fill=lc(C["line"], C["red"], c))
+        text_c(d, (W / 2, H - 90), "The gap: bills before pay", F("ExtraBold", 54), lc(C["bg"], C["white"], c))
+
+def s_checklist3(d, t, dur, sc):
+    items = sc["items"]; step = max(0.6, (dur - 2) / len(items))
+    text_c(d, (W / 2, 190), sc["title"], fit_font(d, sc["title"], "ExtraBold", 1500, 62), C["gold"])
+    for i, it in enumerate(items):
+        a = appear(t, 0.3 + step * i); y = 300 + i * 190
+        d.rounded_rectangle([330, y, 1590, y + 150], 24, fill=C["panel"], outline=lc(C["bg"], C["line"], a), width=3)
+        chk = appear(t, 0.7 + step * i, 0.3)
+        d.rounded_rectangle([370, y + 40, 440, y + 110], 12, outline=lc(C["panel"], C["green"] if chk > 0 else C["muted"], a), width=5)
+        if chk > 0: text_c(d, (405, y + 75), "✓", F("Black", 56), lc(C["panel"], C["green"], chk))
+        d.text((480, y + 75), it, font=fit_font(d, it, "Bold", 1060, 56), fill=lc(C["panel"], C["white"], a), anchor="lm")
+
+def s_fill(d, t, dur, sc):
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+    # $40/week, ~4.33 weeks a month; $600 refund in March
+    vals, v = [], 0
+    for i in range(6):
+        v += 40 * 52 / 12 + (600 if i == 2 else 0); vals.append(v)
+    goal, top = 1500, 1800
+    text_c(d, (W / 2, 100), "Filling the month (example)", F("ExtraBold", 58), C["gold"])
+    bx0, by0, bx1, by1 = 360, 190, 1560, 880
+    gy = by1 - (by1 - by0) * goal / top
+    for k in range(6):
+        a = appear(t, 0.3 + k * max(0.5, (dur - 2.5) / 6))
+        cx = bx0 + 40 + k * 200; h = (by1 - by0) * vals[k] / top * a
+        c = C["green"] if vals[k] >= goal else (C["gold"] if k == 2 else C["green"])
+        if h > 0: d.rounded_rectangle([cx, by1 - h, cx + 130, by1], 12, fill=lc(C["bg"], c, min(1, a * 1.5)))
+        text_c(d, (cx + 65, by1 + 40), months[k], F("Bold", 40), C["muted"])
+        if a > 0.6: text_c(d, (cx + 65, by1 - h - 35), f"${int(round(vals[k], -1)):,}", F("ExtraBold", 38), C["white"])
+        if k == 2 and a > 0.6: text_c(d, (cx + 65, by1 - h - 80), "+$600 refund", F("ExtraBold", 34), C["gold"])
+    for x in range(bx0, bx1, 40): d.line([x, gy, x + 22, gy], fill=C["red"], width=4)
+    d.text((bx0, gy - 30), "One month: $1,500", font=F("ExtraBold", 38), fill=C["red"], anchor="lm")
+    f = appear(t, dur - 1.8)
+    if f > 0: text_c(d, (W / 2, 1030), "One month ahead by June", F("Black", 56), lc(C["bg"], C["green"], f))
+
+R.FUN.update(list7=s_list7, search=s_search, stmt=s_stmt, math=s_math, toggle=s_toggle, tally=s_tally, quote=s_quote,
+             steps=s_steps, timeline2=s_timeline2, checklist3=s_checklist3, fill=s_fill)
+R2.CONT = R2.CONT + ("list7", "search", "tally", "steps", "fill", "timeline2")
 
 if __name__ == "__main__":
     spec_path, build, pdir = sys.argv[1:4]
     s = importlib.util.spec_from_file_location("s", spec_path); spec = importlib.util.module_from_spec(s); s.loader.exec_module(spec)
+    if hasattr(spec, "STEPS"): STEPS[:] = spec.STEPS
     durs = json.load(open(f"{build}/audio/durs.json")); ks = R3.keys_for(spec)
     idx = [int(x) for x in sys.argv[4:]] or range(len(durs))
     os.makedirs(f"{build}/video", exist_ok=True); total = sum(durs)
