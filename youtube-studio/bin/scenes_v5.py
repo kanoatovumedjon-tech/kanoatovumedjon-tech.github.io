@@ -5,6 +5,7 @@
 #   fixed $90:      56 months, $4,993 paid ($1,993 interest)
 #   fixed $140:     29 months, $3,957 paid ($957 interest)
 #   fixed $140 at 18%: 27 months, $3,646 paid ($646 interest)
+STEPS_TITLE = "5 steps out of the minimum trap"
 STEPS = ["Read the warning box", "Lock the payment", "Add $50 from the skim", "Ask for a lower rate", "Stop the refill"]
 SCENES = [
  # HOOK (A, 70)
@@ -26,7 +27,7 @@ SCENES = [
       v="checklist3", title="On your statement, find:", items=["“Minimum Payment Warning”", "How many years it takes", "The total you would pay"]),
  # STEP 2
  dict(say="Step two. The one nobody tells you. Lock the payment. Whatever this month's minimum is, pay that same amount every month, even when the card asks for less.", v="steps", n=2),
- dict(say="In the example, that's ninety dollars. Every month. When the bill says eighty-seven, you still pay ninety. When it says sixty, you still pay ninety.", v="toggle", title="Your payment rule", rows=[("Pay $90 every month, no matter what it asks", True)]),
+ dict(say="In the example, that's ninety dollars. Every month. When the bill says eighty-seven, you still pay ninety. When it says sixty, you still pay ninety.", v="toggle", title="Your payment rule", rows=[("Pay $90 every month", True), ("Even when it asks for less", True)]),
  dict(say="That's not a cent more than you're paying today. But it changes everything. Fifty-six months instead of a hundred eighty-three. Under five years instead of fifteen.", v="compare",
       rows=[("Minimums only", 183, "$4,887 interest"), ("Lock at $90", 56, "$1,993 interest")]),
  dict(say="And you save about twenty-nine hundred dollars in interest. Same payment as today. You just stop letting it shrink.", v="math", left="Same $90, locked", right="≈ $2,900 saved", color="green"),

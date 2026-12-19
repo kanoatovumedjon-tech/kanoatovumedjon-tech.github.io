@@ -69,7 +69,7 @@ def s_toggle(d, t, dur, sc):
         d.rounded_rectangle([360, y, 1560, y + 140], 24, fill=C["panel"], outline=lc(C["bg"], C["line"], a), width=3)
         d.text((410, y + 70), lab, font=fit_font(d, lab, "Bold", 850, 50), fill=lc(C["panel"], C["white"], a), anchor="lm")
         flip = 1 if i < start else appear(t, 0.9 + 0.4 * (i - start), 0.35)
-        c = C["green"]  # rows always show the recommended state
+        c = C["green"] if on else C["muted"]  # recommended state; OFF rows grey
         tc = lc(C["line"], c, flip)
         d.rounded_rectangle([1330, y + 38, 1490, y + 102], 32, fill=tc)
         kx = 1362 + (96 * flip if on else 96 * (1 - flip))
@@ -102,11 +102,12 @@ def s_quote(d, t, dur, sc):
         b = appear(t, 0.3 + 0.2 * len(lines))
         text_c(d, (W / 2, y0 + total + 110), sub, F("Medium", 52), lc(C["bg"], C["muted"], b))
 
+STEPS_TITLE = ["5 steps to one month ahead"]
 STEPS = ["A $200 starter cushion", "Find the first $100", "The payday skim", "The windfall rule", "The switch"]
 
 def s_steps(d, t, dur, sc):
     n = sc.get("n", 0); alld = n > len(STEPS)
-    text_c(d, (W / 2, 110), "The whole plan" if alld else "5 steps to one month ahead", F("ExtraBold", 60), C["gold"])
+    text_c(d, (W / 2, 110), "The whole plan" if alld else STEPS_TITLE[0], F("ExtraBold", 60), C["gold"])
     for i, name in enumerate(STEPS):
         step = 0.15 if n in (0,) else (min(0.9, (dur - 1.5) / 5) if alld else 0.08)
         a = appear(t, 0.1 + step * i); y = 200 + i * 150
@@ -184,14 +185,30 @@ def s_fill(d, t, dur, sc):
     f = appear(t, dur - 1.8)
     if f > 0: text_c(d, (W / 2, 1030), "One month ahead by June", F("Black", 56), lc(C["bg"], C["green"], f))
 
+def s_compare(d, t, dur, sc):
+    rows = sc["rows"]; mx = max(r[1] for r in rows)
+    text_c(d, (W / 2, 150), "Months to pay off $3,000 (example)", F("ExtraBold", 58), C["gold"])
+    y0 = H / 2 - len(rows) * 95 + 60
+    for i, (lab, mo, note) in enumerate(rows):
+        a = appear(t, 0.3 + 0.7 * i, 0.9); y = y0 + i * 190
+        c = C["red"] if i == 0 else C["green"]
+        d.text((260, y), lab, font=F("Bold", 48), fill=lc(C["bg"], C["white"], min(1, a * 2)), anchor="lm")
+        w = int(1100 * mo / mx * a)
+        d.rounded_rectangle([260, y + 40, 260 + max(w, 30), y + 110], 14, fill=lc(C["bg"], c, min(1, a * 2)))
+        if a > 0.3:
+            m = int(round(mo * a)); yrs = f"  ({m / 12:.1f} yrs)"
+            d.text((260 + max(w, 30) + 24, y + 75), f"{m} months{yrs}", font=F("ExtraBold", 44), fill=c, anchor="lm")
+        if a >= 1: d.text((1660, y), note, font=F("Medium", 40), fill=C["muted"], anchor="rm")
+
 R.FUN.update(list7=s_list7, search=s_search, stmt=s_stmt, math=s_math, toggle=s_toggle, tally=s_tally, quote=s_quote,
-             steps=s_steps, timeline2=s_timeline2, checklist3=s_checklist3, fill=s_fill)
-R2.CONT = R2.CONT + ("list7", "search", "tally", "steps", "fill", "timeline2")
+             steps=s_steps, timeline2=s_timeline2, checklist3=s_checklist3, fill=s_fill, compare=s_compare)
+R2.CONT = R2.CONT + ("list7", "search", "tally", "steps", "fill", "timeline2", "compare")
 
 if __name__ == "__main__":
     spec_path, build, pdir = sys.argv[1:4]
     s = importlib.util.spec_from_file_location("s", spec_path); spec = importlib.util.module_from_spec(s); s.loader.exec_module(spec)
     if hasattr(spec, "STEPS"): STEPS[:] = spec.STEPS
+    if hasattr(spec, "STEPS_TITLE"): STEPS_TITLE[0] = spec.STEPS_TITLE
     durs = json.load(open(f"{build}/audio/durs.json")); ks = R3.keys_for(spec)
     idx = [int(x) for x in sys.argv[4:]] or range(len(durs))
     os.makedirs(f"{build}/video", exist_ok=True); total = sum(durs)
