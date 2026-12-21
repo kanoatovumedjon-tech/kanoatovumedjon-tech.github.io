@@ -59,5 +59,5 @@ SCENES = [
  # CLOSE
  dict(say="Tell me in the comments what your grocery week costs right now. And if you want somewhere to put that money, the one paycheck ahead video is right here.", v="endcard", next=["How to Get One", "Paycheck Ahead"], day="Watch next"),
 ]
-PH = {}  # photo map filled in after the user approves the script and photos are generated
+PH = {0: "E2", 3: "E2", 6: "E3", 8: "E5", 10: "TABLE", 11: "E2", 14: "E3", 16: "E5", 19: "E5", 21: "E6", 23: "NIGHT", 24: "E3", 25: "E6", 27: "E6"}
 HERO = ()

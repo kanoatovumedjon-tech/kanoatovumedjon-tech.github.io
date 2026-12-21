@@ -38,8 +38,8 @@ def s_stmt(d, t, dur, sc):
     rows, hi = sc["rows"], sc["hi"]
     x0, x1, y0 = 330, 1590, 190
     d.rounded_rectangle([x0, y0 - 90, x1, y0 + 120 * len(rows) + 40], 24, fill=(245, 244, 238))
-    d.text((x0 + 50, y0 - 40), "ACCOUNT ACTIVITY", font=F("ExtraBold", 40), fill=(60, 70, 90), anchor="lm")
-    d.text((x1 - 50, y0 - 40), "example", font=F("Medium", 34), fill=(130, 135, 150), anchor="rm")
+    d.text((x0 + 50, y0 - 40), sc.get("head", "ACCOUNT ACTIVITY"), font=F("ExtraBold", 40), fill=(60, 70, 90), anchor="lm")
+    d.text((x1 - 50, y0 - 40), sc.get("note", "example"), font=F("Medium", 34), fill=(130, 135, 150), anchor="rm")
     for i, (dt, name, amt) in enumerate(rows):
         a = appear(t, 0.2 + 0.25 * i); y = y0 + 20 + i * 120
         if i == hi:
@@ -78,7 +78,7 @@ def s_toggle(d, t, dur, sc):
 
 def s_tally(d, t, dur, sc):
     rows = sc["rows"]; step = (dur - 2.5) / len(rows)
-    text_c(d, (W / 2, 110), "What it adds up to (example)", F("ExtraBold", 58), C["gold"])
+    text_c(d, (W / 2, 110), sc.get("title", "What it adds up to (example)"), F("ExtraBold", 58), C["gold"])
     tot = 0
     for i, (lab, v) in enumerate(rows):
         a = appear(t, 0.4 + step * i); y = 200 + i * 118
@@ -87,7 +87,7 @@ def s_tally(d, t, dur, sc):
         d.text((1440, y + 50), f"${v}", font=F("ExtraBold", 54), fill=lc(C["bg"], C["red"], a), anchor="rm")
     y = 200 + len(rows) * 118 + 20
     d.line([480, y, 1440, y], fill=C["line"], width=4)
-    d.text((480, y + 70), "Per year", font=F("Black", 60), fill=C["white"], anchor="lm")
+    d.text((480, y + 70), sc.get("total", "Per year"), font=F("Black", 60), fill=C["white"], anchor="lm")
     d.text((1440, y + 70), f"${tot}", font=F("Black", 72), fill=C["red"], anchor="rm")
 
 def s_quote(d, t, dur, sc):
