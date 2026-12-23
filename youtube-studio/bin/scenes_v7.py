@@ -39,7 +39,7 @@ SCENES = [
  dict(say="Twenty is small on purpose. You won't miss it, so you won't turn it off. Later, when it feels easy, you raise it. That's how this becomes a habit instead of a resolution.", v="note", text="Small on purpose.", sub="Easy to keep. Raise it later."),
  # TALLY
  dict(say="So let's add up January. One hundred from week two. Sixty from the grocery week. Forty from two paydays.",
-      v="tally", title="January, by the 31st (example)", total="Saved", rows=[("Subscription canceled", 15), ("Bank fee off", 12), ("Sold one thing", 73), ("One grocery week", 60), ("Payday skim x2", 40)]),
+      v="tally", title="January, by the 31st (example)", total="Saved", color="green", rows=[("Subscription canceled", 15), ("Bank fee off", 12), ("Sold one thing", 73), ("One grocery week", 60), ("Payday skim x2", 40)]),
  dict(say="Two hundred dollars. From zero. In one month, without a raise. That's your starter cushion, the same two hundred dollars from the one paycheck ahead video.", v="big", lines=["$200.", "FROM ZERO."], sub="your starter cushion", color="green"),
  # STEP 5
  dict(say="February. Keep two habits. Not all four. Just two.", v="steps", n=5),
@@ -53,5 +53,5 @@ SCENES = [
  # CLOSE
  dict(say="Tell me in the comments which week will be hardest for you. And when you have your two hundred dollars, this video shows what to do next.", v="endcard", next=["How to Get One", "Paycheck Ahead"], day="Watch next"),
 ]
-PH = {}  # photo map filled in after the user approves the script and photos are generated
+PH = {0: "C1", 3: "HANDS", 5: "C1", 8: "C3", 9: "B4", 10: "C3", 12: "E5", 14: "E6", 15: "MORNING", 16: "C2", 18: "C2", 20: "C4", 22: "NIGHT", 23: "C2", 25: "E6"}
 HERO = ()

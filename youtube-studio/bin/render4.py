@@ -77,18 +77,18 @@ def s_toggle(d, t, dur, sc):
         d.text((1300, y + 70), "ON" if on else "OFF", font=F("ExtraBold", 40), fill=lc(C["panel"], c, flip), anchor="rm")
 
 def s_tally(d, t, dur, sc):
-    rows = sc["rows"]; step = (dur - 2.5) / len(rows)
+    rows = sc["rows"]; step = (dur - 2.5) / len(rows); vc = R.col(sc.get("color", "red"))
     text_c(d, (W / 2, 110), sc.get("title", "What it adds up to (example)"), F("ExtraBold", 58), C["gold"])
     tot = 0
     for i, (lab, v) in enumerate(rows):
         a = appear(t, 0.4 + step * i); y = 200 + i * 118
         if a > 0.5: tot += v
         d.text((480, y + 50), lab, font=F("Bold", 50), fill=lc(C["bg"], C["white"], a), anchor="lm")
-        d.text((1440, y + 50), f"${v}", font=F("ExtraBold", 54), fill=lc(C["bg"], C["red"], a), anchor="rm")
+        d.text((1440, y + 50), f"${v}", font=F("ExtraBold", 54), fill=lc(C["bg"], vc, a), anchor="rm")
     y = 200 + len(rows) * 118 + 20
     d.line([480, y, 1440, y], fill=C["line"], width=4)
     d.text((480, y + 70), sc.get("total", "Per year"), font=F("Black", 60), fill=C["white"], anchor="lm")
-    d.text((1440, y + 70), f"${tot}", font=F("Black", 72), fill=C["red"], anchor="rm")
+    d.text((1440, y + 70), f"${tot}", font=F("Black", 72), fill=vc, anchor="rm")
 
 def s_quote(d, t, dur, sc):
     lines = sc["text"].split("\n"); sub = sc.get("sub", "")
