@@ -49,7 +49,7 @@ SCENES = [
  dict(say="In the example, every job together comes to twenty-three hundred dollars. Take-home is twenty-four hundred. So there's one hundred dollars with no job.", v="math", left="$2,400 − $2,300", right="$100 with no job", color="red"),
  dict(say="This is the dollar that leaks. So you give it a job right now. In the example, it goes to the buffer, which becomes two hundred fifty. Now the plan is exactly zero.", v="big", lines=["$100 → BUFFER.", "PLAN = $0."], sub="every dollar has a job", color="green"),
  dict(say="Here's the whole example budget. Rent, food, transport, phone, debt, irregular costs, household, future you, and personal money. Twenty-four hundred in, twenty-four hundred assigned.",
-      v="stmt", head="EXAMPLE ZERO-BASED BUDGET", note="$2,400 take-home", rows=[("", "Bills: rent, phone, debt minimums", "$1,250"), ("", "Everyday: food, transport, household", "$500"), ("", "Irregular costs", "$100"), ("", "Future: buffer $250 + extra debt $100", "$350"), ("", "Personal money", "$200")], hi=3),
+      v="stmt", head="EXAMPLE ZERO-BASED BUDGET", note="$2,400 take-home", rows=[("", "Bills: rent, phone, debt minimums", "$1,250"), ("", "Everyday: food, transport, household", "$500"), ("", "Irregular costs", "$100"), ("", "Future: buffer + extra debt", "$350"), ("", "Personal money", "$200")], hi=3),
  dict(say="Twelve fifty, plus five hundred, plus one hundred, plus three fifty, plus two hundred. Twenty-four hundred. Zero left without a job.", v="math", left="$1,250 + $500 + $100 + $350 + $200", right="$2,400 = $0 left", color="green"),
  # WHEN IT DOESN'T FIT
  dict(say="Now, what if the numbers don't fit? Here's a second example. Take-home is eighteen hundred. But when they list every job, it comes to eighteen eighty. Eighty dollars over.", v="math", left="$1,800 take-home", right="$1,880 in jobs", color="red"),
@@ -82,5 +82,5 @@ SCENES = [
  # CLOSE
  dict(say="Tell me in the comments which step will be hardest for you. And if irregular costs keep wrecking your month, the one paycheck ahead video is the next step.", v="endcard", next=["How to Get One", "Paycheck Ahead"], day="Watch next"),
 ]
-PH = {}  # photo map filled in after the user approves the script
+PH = {0: "Q3", 4: "A", 7: "HANDS", 10: "B1", 13: "E5", 16: "Q8", 17: "C2", 21: "E6", 25: "MORNING", 27: "T2", 30: "D2", 31: "B3", 34: "B4", 35: "C2", 36: "C4", 39: "NIGHT", 40: "E6", 42: "Q3"}
 HERO = ()

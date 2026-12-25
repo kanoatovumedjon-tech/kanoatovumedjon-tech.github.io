@@ -84,11 +84,11 @@ def s_tally(d, t, dur, sc):
         a = appear(t, 0.4 + step * i); y = 200 + i * 118
         if a > 0.5: tot += v
         d.text((480, y + 50), lab, font=F("Bold", 50), fill=lc(C["bg"], C["white"], a), anchor="lm")
-        d.text((1440, y + 50), f"${v}", font=F("ExtraBold", 54), fill=lc(C["bg"], vc, a), anchor="rm")
+        d.text((1440, y + 50), f"${v:,}", font=F("ExtraBold", 54), fill=lc(C["bg"], vc, a), anchor="rm")
     y = 200 + len(rows) * 118 + 20
     d.line([480, y, 1440, y], fill=C["line"], width=4)
     d.text((480, y + 70), sc.get("total", "Per year"), font=F("Black", 60), fill=C["white"], anchor="lm")
-    d.text((1440, y + 70), f"${tot}", font=F("Black", 72), fill=vc, anchor="rm")
+    d.text((1440, y + 70), f"${tot:,}", font=F("Black", 72), fill=vc, anchor="rm")
 
 def s_quote(d, t, dur, sc):
     lines = sc["text"].split("\n"); sub = sc.get("sub", "")
@@ -110,16 +110,17 @@ def s_steps(d, t, dur, sc):
     text_c(d, (W / 2, 110), "The whole plan" if alld else STEPS_TITLE[0], F("ExtraBold", 60), C["gold"])
     for i, name in enumerate(STEPS):
         step = 0.15 if n in (0,) else (min(0.9, (dur - 1.5) / 5) if alld else 0.08)
-        a = appear(t, 0.1 + step * i); y = 200 + i * 150
+        gap = min(150, 860 // len(STEPS)); bh = gap - 25 if gap == 150 else gap - 16; m = bh // 2
+        a = appear(t, 0.1 + step * i); y = 200 + i * gap
         done = alld or i < n - 1; cur = (not alld) and i == n - 1
         c = C["gold"] if cur else (C["green"] if done else C["line"])
         fill = lc(C["panel"], (60, 52, 20), 0.5) if cur else C["panel"]
-        d.rounded_rectangle([420, y, 1500, y + 125], 22, fill=fill, outline=lc(C["bg"], c, a), width=4 if cur else 3)
-        d.ellipse([450, y + 22, 530, y + 102], fill=lc(C["panel"], c, a))
-        text_c(d, (490, y + 62), "✓" if done else str(i + 1), F("Black", 48), lc(c, C["bg"] if (done or cur) else C["white"], a))
+        d.rounded_rectangle([420, y, 1500, y + bh], 22, fill=fill, outline=lc(C["bg"], c, a), width=4 if cur else 3)
+        r = min(40, m - 12); d.ellipse([490 - r, y + m - r, 490 + r, y + m + r], fill=lc(C["panel"], c, a))
+        text_c(d, (490, y + m), "✓" if done else str(i + 1), F("Black", 48 if r == 40 else 40), lc(c, C["bg"] if (done or cur) else C["white"], a))
         dim = (not done and not cur and n > 0)
-        d.text((570, y + 62), name, font=F("Bold", 54), fill=lc(C["panel"], C["muted"] if dim else C["white"], a), anchor="lm")
-        if cur: d.text((1470, y + 62), "NOW", font=F("Black", 40), fill=lc(fill, C["gold"], appear(t, 0.5)), anchor="rm")
+        d.text((570, y + m), name, font=F("Bold", 54 if gap == 150 else 48), fill=lc(C["panel"], C["muted"] if dim else C["white"], a), anchor="lm")
+        if cur: d.text((1470, y + m), "NOW", font=F("Black", 40), fill=lc(fill, C["gold"], appear(t, 0.5)), anchor="rm")
 
 def s_timeline2(d, t, dur, sc):
     text_c(d, (W / 2, 120), "Bills come first (example)", F("ExtraBold", 60), C["gold"])
