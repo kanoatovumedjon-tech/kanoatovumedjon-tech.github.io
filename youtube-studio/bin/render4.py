@@ -203,7 +203,7 @@ def s_compare(d, t, dur, sc):
 
 R.FUN.update(list7=s_list7, search=s_search, stmt=s_stmt, math=s_math, toggle=s_toggle, tally=s_tally, quote=s_quote,
              steps=s_steps, timeline2=s_timeline2, checklist3=s_checklist3, fill=s_fill, compare=s_compare)
-R2.CONT = R2.CONT + ("list7", "search", "tally", "steps", "fill", "timeline2", "compare")
+R2.CONT = R2.CONT + ("list7", "search", "tally", "steps", "fill", "timeline2", "compare", "checklist3")
 
 if __name__ == "__main__":
     spec_path, build, pdir = sys.argv[1:4]
